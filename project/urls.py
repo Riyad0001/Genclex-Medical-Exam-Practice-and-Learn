@@ -15,13 +15,6 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-<<<<<<< HEAD
-from django.urls import path
-
-urlpatterns = [
-    path('admin/', admin.site.urls),
-]
-=======
 from django.urls import path, include
 
 urlpatterns = [
@@ -31,4 +24,3 @@ urlpatterns = [
 ]
 
 
->>>>>>> 60c0ce7 (google login and authentications part completed)
