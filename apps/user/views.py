@@ -1,7 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import RefreshToken, AccessToken
 from apps.user.models import User, UserProfile
 from apps.user.services import send_welcome_email
 from .serializers import RegisterSerializer, UserProfileSerializer
@@ -16,11 +16,13 @@ from .serializers import ForgotPasswordSerializer,  SetNewPasswordSerializer, Go
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_str
 from rest_framework.permissions import AllowAny
-from rest_framework_simplejwt.tokens import RefreshToken
+from apps.user.permission import IsNotBlacklisted
+from apps.user.models import BlacklistedAccessToken
 import requests 
 #-------------------------User Registeration Api View -------------------------#
 
 class RegisterAPIView(APIView):
+    permission_classes = [AllowAny]
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -67,6 +69,7 @@ class RegisterAPIView(APIView):
 #-------------------------User Login Api View -------------------------#
 
 class LoginAPIView(APIView):
+    permission_classes = [AllowAny]
 
     def post(self, request):
         email = request.data.get("email")
@@ -110,7 +113,7 @@ class LoginAPIView(APIView):
 #-------------------------User Profile Api View -------------------------#
 
 class UserProfileView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsNotBlacklisted]
 
     def get(self, request):
         profile, created = UserProfile.objects.get_or_create(user=request.user)
@@ -268,3 +271,45 @@ class GoogleLoginAPIView(APIView):
             }
         }, status=200)
     
+#----------------------------- Logout API View ---------------------------------#
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes= []
+    def post(self, request):
+        refresh_token = request.data.get("refresh")
+        access_token = request.headers.get("Authorization")
+
+        if not refresh_token:
+            return Response({
+                "status": "error",
+                "status_code": status.HTTP_400_BAD_REQUEST,
+                "message": "Refresh token is required"
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # 🔹 Refresh token blacklist
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+            # 🔹 Access token blacklist
+            if access_token:
+                access_token = access_token.split(" ")[1]  # Bearer token
+                token_obj = AccessToken(access_token)
+                jti = token_obj["jti"]
+
+                BlacklistedAccessToken.objects.get_or_create(jti=jti)
+
+            return Response({
+                "status": "success",
+                "status_code": status.HTTP_200_OK,
+                "message": "Logout successful"
+            }, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({
+                "status": "error",
+                "status_code": status.HTTP_400_BAD_REQUEST,
+                "message": f"Logout failed: {str(e)}"
+            }, status=status.HTTP_400_BAD_REQUEST)
+        

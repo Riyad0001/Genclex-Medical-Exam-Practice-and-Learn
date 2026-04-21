@@ -84,3 +84,4 @@ class SetNewPasswordSerializer(serializers.Serializer):
 class GoogleLoginSerializer(serializers.Serializer):
     id_token = serializers.CharField()
     
+

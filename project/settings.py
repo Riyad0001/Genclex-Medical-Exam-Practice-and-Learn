@@ -43,14 +43,15 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
-    #third-party apps
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
 
-   
+    # Thirt Party
     'apps.user',
-
+    'apps.nclex'
 ]
+
+
 
 
 
@@ -135,6 +136,10 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+     "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.AllowAny",
+          
+    ),
 }
 
 AUTHENTICATION_BACKENDS = [
@@ -145,6 +150,8 @@ from datetime import timedelta
 AUTH_USER_MODEL = "user.User"
 
 SIMPLE_JWT = {
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
@@ -157,8 +164,6 @@ EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
-
-
 
 
 
