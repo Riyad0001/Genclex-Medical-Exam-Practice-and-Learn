@@ -9,11 +9,17 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
-
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+# load_dotenv(os.path.join(BASE_DIR, ".env"))
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+
 
 
 # Quick-start development settings - unsuitable for production
@@ -37,7 +43,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+
+    # Thirt Party
+    'apps.user',
+    'apps.nclex'
 ]
+
+
+
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -115,3 +131,163 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+     "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.AllowAny",
+          
+    ),
+}
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+from datetime import timedelta
+AUTH_USER_MODEL = "user.User"
+
+SIMPLE_JWT = {
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+}
+
+
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", 587))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
+
+
+
+UNFOLD = {
+    "SITE_TITLE": "phainistonny Admin",
+    "SITE_HEADER": "phainistonny Administration",
+    "TABS": [
+        {
+            "models": [
+                "user.user",
+                "user.userprofile",
+                # "user.teacherprofile",
+                # "user.reward",
+                # "user.achievement",
+                # "user.userachievement",
+                # "subscriptions.usersubscription",
+                # "subscriptions.stripecustomer",
+                # "subscriptions.paymentmethod",
+                # "subscriptions.billinghistory",
+                # "practice.practice",
+                # "practice.carrysettings",
+                # "practice.questionset",
+                # "practice.challenge",
+                # "practice.challengetopscore",
+                # "cms.cms",
+            ],
+            "items": [
+                {
+                    "title": "Add",
+                    "icon": "add",
+                    "link": "add",
+                },
+            ],
+        },
+    ],
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "User Management",
+                "icon": "group",
+                "collapsible": False,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "person",
+                        "link": "/admin/user/user/",
+                    },
+                    {
+                        "title": "Student Profiles",
+                        "icon": "badge",
+                        "link": "/admin/user/studentprofile/",
+                    },
+                    {
+                        "title": "Teacher Profiles",
+                        "icon": "school",
+                        "link": "/admin/user/teacherprofile/",
+                    },
+                    {
+                        "title": "Rewards",
+                        "icon": "workspace_premium",
+                        "link": "/admin/user/reward/",
+                    },
+                    {
+                        "title": "User Achievements",
+                        "icon": "military_tech",
+                        "link": "/admin/user/userachievement/",
+                    },
+                    {
+                        "title": "Achievements",
+                        "icon": "emoji_events",
+                        "link": "/admin/user/achievement/",
+                    },
+                ],
+            },
+            {
+                "title": "Subscription & Billing",
+                "icon": "payments",
+                "collapsible": False,
+                "items": [
+                    {
+                        "title": "User Subscriptions",
+                        "icon": "subscriptions",
+                        "link": "/admin/subscriptions/usersubscription/",
+                    },
+                    {
+                        "title": "Stripe Customers",
+                        "icon": "credit_card",
+                        "link": "/admin/subscriptions/stripecustomer/",
+                    },
+                    {
+                        "title": "Payment Methods",
+                        "icon": "account_balance_wallet",
+                        "link": "/admin/subscriptions/paymentmethod/",
+                    },
+                    {
+                        "title": "Billing History",
+                        "icon": "receipt_long",
+                        "link": "/admin/subscriptions/billinghistory/",
+                    },
+                ],
+            },
+            {
+                "title": "Practice Data",
+                "icon": "menu_book",
+                "collapsible": False,
+                "items": [
+                    {
+                        "title": "Challenges",
+                        "icon": "flag",
+                        "link": "/admin/practice/challenge/",
+                    },
+                    {
+                        "title": "Question Sets",
+                        "icon": "quiz",
+                        "link": "/admin/practice/questionset/",
+                    },
+                ],
+            },
+        ],
+    },
+}
+
+
+
+
